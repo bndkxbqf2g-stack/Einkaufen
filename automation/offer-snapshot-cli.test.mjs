@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 const run = promisify(execFile);
 const { stdout } = await run(
   process.execPath,
-  ['automation/offer-snapshot.mjs', 'generated/aldi-offers.json'],
+  ['automation/offer-snapshot.mjs', '--now', '2026-11-06T12:00:00.000Z', 'generated/aldi-offers.json'],
   { encoding: 'utf8' }
 );
 

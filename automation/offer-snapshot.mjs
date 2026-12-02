@@ -162,8 +162,8 @@ export function validateOfferSnapshot(snapshot, { now = new Date() } = {}) {
   return snapshot;
 }
 
-export async function writeOfferSnapshot(filePath, snapshot) {
-  validateOfferSnapshot(snapshot);
+export async function writeOfferSnapshot(filePath, snapshot, options = {}) {
+  validateOfferSnapshot(snapshot, options);
 
   const target = resolve(filePath);
   const temporary = resolve(dirname(target), `.${basename(target)}.${randomUUID()}.tmp`);
@@ -181,14 +181,18 @@ export async function writeOfferSnapshot(filePath, snapshot) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const files = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const nowIndex = args.indexOf('--now');
+  const now = nowIndex === -1 ? undefined : args[nowIndex + 1];
+  if (nowIndex !== -1) args.splice(nowIndex, 2);
+  const files = args;
   if (!files.length) {
     throw new Error('Verwendung: node automation/offer-snapshot.mjs <datei.json> ...');
   }
 
   for (const file of files) {
     const snapshot = JSON.parse(await readFile(resolve(file), 'utf8'));
-    const validated = validateOfferSnapshot(snapshot);
+    const validated = validateOfferSnapshot(snapshot, now === undefined ? {} : { now });
     console.log(`${file}: ${validated.offers.length} gültige Angebote bis ${validated.validUntil}`);
   }
 }

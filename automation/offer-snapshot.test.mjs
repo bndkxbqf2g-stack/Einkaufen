@@ -3,7 +3,14 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { validateOfferSnapshot, writeOfferSnapshot } from './offer-snapshot.mjs';
+import {
+  validateOfferSnapshot as validateOfferSnapshotAtTime,
+  writeOfferSnapshot,
+} from './offer-snapshot.mjs';
+
+const FIXTURE_NOW = new Date('2026-11-06T12:00:00.000Z');
+const validateOfferSnapshot = (snapshot, options = {}) =>
+  validateOfferSnapshotAtTime(snapshot, { now: FIXTURE_NOW, ...options });
 
 const validSnapshot = {
   market: 'Lidl',
@@ -148,9 +155,9 @@ test('does not replace the last good file when a snapshot is invalid', async () 
 
   try {
     await writeFile(output, previous, 'utf8');
-    await assert.rejects(writeOfferSnapshot(output, { ...validSnapshot, offers: [], recognizedCount: 0 }), /Leerer Angebotssnapshot/);
+    await assert.rejects(writeOfferSnapshot(output, { ...validSnapshot, offers: [], recognizedCount: 0 }, { now: FIXTURE_NOW }), /Leerer Angebotssnapshot/);
     await assert.rejects(
-      writeOfferSnapshot(output, { ...validSnapshot, offers: [{ name: 'Verfügbar seit', price: '02,11 €', validUntil: '12.11.2026' }] }),
+      writeOfferSnapshot(output, { ...validSnapshot, offers: [{ name: 'Verfügbar seit', price: '02,11 €', validUntil: '12.11.2026' }] }, { now: FIXTURE_NOW }),
       /Angebotsmetadaten/
     );
     assert.equal(await readFile(output, 'utf8'), previous);
@@ -165,7 +172,7 @@ test('atomically writes a valid snapshot', async () => {
   const output = join(directory, 'offers.json');
 
   try {
-    await writeOfferSnapshot(output, validSnapshot);
+    await writeOfferSnapshot(output, validSnapshot, { now: FIXTURE_NOW });
     assert.deepEqual(JSON.parse(await readFile(output, 'utf8')), validSnapshot);
     assert.deepEqual(await readdir(directory), ['offers.json']);
   } finally {
