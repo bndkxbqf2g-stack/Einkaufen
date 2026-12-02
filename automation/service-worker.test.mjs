@@ -204,7 +204,7 @@ test('precaches the app shell during install and removes old caches on activate'
   harness.cacheNames.add('unrelated-app-cache');
 
   await harness.dispatch('install');
-  assert.deepEqual(harness.addAllCalls, [['./index.html', './manifest.json', './ingredient-normalization.js', './shopping-costs.js', './budget-transparency.js', './meal-planning.js', './day-planning.js', './ingredient-quantity.js', './pantry-quantity.js', './pantry-shopping-coverage.js', './purchase-record.js', './purchase-record-store.js', './purchase-entry.js', './purchase-history.js', './supabase-sync.js']]);
+  assert.deepEqual(harness.addAllCalls, [['./index.html', './manifest.json', './ingredient-normalization.js', './shopping-costs.js', './budget-transparency.js', './meal-planning.js', './day-planning.js', './ingredient-quantity.js', './pantry-quantity.js', './pantry-shopping-coverage.js', './purchase-record.js', './purchase-record-store.js', './purchase-entry.js', './purchase-history.js', './supabase-sync.js', './central-hub-client.js']]);
   assert.equal(harness.skipWaitingCalls(), 1);
   assert.ok(harness.entries.has(`${origin}/index.html`));
   assert.ok(harness.entries.has(`${origin}/manifest.json`));
@@ -220,6 +220,7 @@ test('precaches the app shell during install and removes old caches on activate'
   assert.ok(harness.entries.has(`${origin}/purchase-entry.js`));
   assert.ok(harness.entries.has(`${origin}/purchase-history.js`));
   assert.ok(harness.entries.has(`${origin}/supabase-sync.js`));
+  assert.ok(harness.entries.has(`${origin}/central-hub-client.js`));
 
   await harness.dispatch('activate');
   assert.deepEqual(harness.deletedCaches, ['angebotskueche-shell-old']);
@@ -349,6 +350,6 @@ test('Pages root sync keeps published PWA icons aligned with dist', async () => 
   assert.ok(workflow.includes('dist/icons/**'));
   assert.ok(workflow.includes('rm -rf icons'));
   assert.ok(workflow.includes('cp -R dist/icons/. icons/'));
-  assert.ok(workflow.includes('git add index.html manifest.json icons sw.js supabase-sync.js'));
+  assert.ok(workflow.includes('git add index.html manifest.json icons sw.js supabase-sync.js central-hub-client.js'));
 });
 

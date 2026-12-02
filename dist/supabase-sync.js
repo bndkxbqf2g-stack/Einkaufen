@@ -462,6 +462,23 @@
     }
   }
 
+  async function getAccessToken() {
+    await ensureClient();
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    updateSession(data?.session || null);
+    renderUi();
+    return data?.session?.access_token || null;
+  }
+
+  async function getUserEmail() {
+    await ensureClient();
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    updateSession(data?.session || null);
+    return data?.session?.user?.email || null;
+  }
+
   function openSettings() {
     const modal = byId('settingsModal');
     if (modal) modal.classList.add('open');
@@ -481,6 +498,8 @@
   window.angebotskuecheSupabaseSync = {
     initialize,
     hasSession,
+    getAccessToken,
+    getUserEmail,
     save: () => guardedSync(save),
     load: () => guardedSync(load),
     openSettings,
