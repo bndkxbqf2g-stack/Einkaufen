@@ -3395,6 +3395,7 @@
     $('#pantryInput').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); savePantryItem(); } });
     $('#openOfferImport').addEventListener('click', () => $('#offerModal').classList.add('open'));
     $('#refreshOfficialOffers').addEventListener('click', () => refreshOfficialOffers({ force: true }));
+    $('#createControlTask').addEventListener('click', createControlTask);
     $('#closeOfferModal').addEventListener('click', () => $('#offerModal').classList.remove('open'));
     $('#cancelOfferModal').addEventListener('click', () => $('#offerModal').classList.remove('open'));
     $('#offerModal').addEventListener('click', event => { if (event.target.id === 'offerModal') event.currentTarget.classList.remove('open'); });
