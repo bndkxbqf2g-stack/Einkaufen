@@ -2,7 +2,7 @@
   'use strict';
 
   function apiBase() {
-    return String(window.CENTRAL_HUB_API_BASE || '').trim().replace(/\/$/, '');
+    return String(window.CENTRAL_HUB_API_BASE || 'https://vorratskompass-api.duckdns.org').trim().replace(/\/$/, '');
   }
 
   function configured() {
