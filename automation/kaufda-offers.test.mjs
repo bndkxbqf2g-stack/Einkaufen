@@ -67,3 +67,25 @@ const parsed = parseOcr(
 assert.ok(parsed.length > 0);
 assert.ok(parsed.every(offer => offer.price === '1,99 €'));
 
+
+
+const cardOffersMatch = source.match(/async function cardOffers\(page, validUntil, config\) \{[\s\S]*?\n\}/);
+assert.ok(cardOffersMatch, 'cardOffers muss im KaufDA-Importer vorhanden sein');
+const cardOffers = new Function(`${cardOffersMatch[0]}; return cardOffers;`)();
+const productCard = {
+  innerText: 'Naturjoghurt 1 kg = 2,49 € 1,99 €',
+  querySelector: () => null,
+};
+const addButton = {
+  getAttribute: () => 'Naturjoghurt zur Einkaufsliste hinzufügen',
+  parentElement: productCard,
+};
+const page = {
+  locator: () => ({ evaluateAll: callback => callback([addButton]) }),
+};
+const cardOffersParsed = await cardOffers(page, '31.12.2099', { store: 'EDEKA' });
+assert.deepEqual(
+  cardOffersParsed.map(({ name, price }) => ({ name, price })),
+  [{ name: 'Naturjoghurt', price: '1,99 €' }],
+  'cardOffers muss den Seitenkontext ohne äußere Node-Helfer auswerten und den Aktionspreis behalten',
+);
