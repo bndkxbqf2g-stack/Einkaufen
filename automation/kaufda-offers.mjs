@@ -80,29 +80,29 @@ async function cardOffers(page, validUntil, config) {
         .replace(/(?:\d{1,3}(?:\.\d{3})+|\d+)(?:[.,]\d{2})?\s*€\s*(?:\/|pro|je|per)\s*(?:\d+(?:[.,]\d+)?\s*)?(?:kg|g|l|ml)\b/gi, ' ');
     }
     return inputs.map(input => {
-    const label = input.getAttribute('aria-label') || '';
-    let node = input;
-    let bestNode = input.parentElement;
-    let bestPriceCount = Number.POSITIVE_INFINITY;
-    for (let index = 0; index < 10 && node.parentElement; index += 1) {
-      node = node.parentElement;
-      const text = stripUnitPriceExpressions(node.innerText || '');
+      const label = input.getAttribute('aria-label') || '';
+      let node = input;
+      let bestNode = input.parentElement;
+      let bestPriceCount = Number.POSITIVE_INFINITY;
+      for (let index = 0; index < 10 && node.parentElement; index += 1) {
+        node = node.parentElement;
+        const text = stripUnitPriceExpressions(node.innerText || '');
+        const prices = text.match(/(?:ab\s*)?\d{1,4}[,.]\d{2}\s*€/g) || [];
+        if (prices.length && prices.length < bestPriceCount && text.length <= 520) {
+          bestNode = node;
+          bestPriceCount = prices.length;
+        }
+        if (prices.length === 1 && text.length <= 360) {
+          bestNode = node;
+          break;
+        }
+      }
+      const name = label.replace(/\s+zur Einkaufsliste hinzufügen\s*$/i, '').trim();
+      const text = stripUnitPriceExpressions(bestNode.innerText || '');
       const prices = text.match(/(?:ab\s*)?\d{1,4}[,.]\d{2}\s*€/g) || [];
-      if (prices.length && prices.length < bestPriceCount && text.length <= 520) {
-        bestNode = node;
-        bestPriceCount = prices.length;
-      }
-      if (prices.length === 1 && text.length <= 360) {
-        bestNode = node;
-        break;
-      }
-    }
-    const name = label.replace(/\s+zur Einkaufsliste hinzufügen\s*$/i, '').trim();
-    const text = stripUnitPriceExpressions(bestNode.innerText || '');
-    const prices = text.match(/(?:ab\s*)?\d{1,4}[,.]\d{2}\s*€/g) || [];
-    const plausiblePrices = prices.filter(candidate => {
-      const value = Number((candidate.match(/\d{1,4}[,.]\d{2}/) || ['0'])[0].replace(',', '.'));
-      return Number.isFinite(value) && value > 0 && value <= 30;
+      const plausiblePrices = prices.filter(candidate => {
+        const value = Number((candidate.match(/\d{1,4}[,.]\d{2}/) || ['0'])[0].replace(',', '.'));
+        return Number.isFinite(value) && value > 0 && value <= 30;
     });
     const price = plausiblePrices[0] || '';
     const image = bestNode.querySelector('img');
