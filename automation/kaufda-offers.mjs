@@ -73,7 +73,13 @@ function parseOcr(text, validUntil, config) {
 }
 
 async function cardOffers(page, validUntil, config) {
-  const items = await page.locator('[aria-label*="zur Einkaufsliste hinzufügen"]').evaluateAll(inputs => inputs.map(input => {
+  const items = await page.locator('[aria-label*="zur Einkaufsliste hinzufügen"]').evaluateAll(inputs => {
+    function stripUnitPriceExpressions(value) {
+      return String(value || '')
+        .replace(/\(?\s*\d+(?:[.,]\d+)?\s*(?:kg|g|l|ml)\s*=\s*(?:\d{1,3}(?:\.\d{3})+|\d+)(?:[.,]\d{2})?\s*€?\s*\)?/gi, ' ')
+        .replace(/(?:\d{1,3}(?:\.\d{3})+|\d+)(?:[.,]\d{2})?\s*€\s*(?:\/|pro|je|per)\s*(?:\d+(?:[.,]\d+)?\s*)?(?:kg|g|l|ml)\b/gi, ' ');
+    }
+    return inputs.map(input => {
     const label = input.getAttribute('aria-label') || '';
     let node = input;
     let bestNode = input.parentElement;
@@ -103,7 +109,8 @@ async function cardOffers(page, validUntil, config) {
     const imageCandidates = [...(image ? [image.currentSrc, image.getAttribute('src'), image.getAttribute('data-src'), image.getAttribute('data-lazy-src'), image.getAttribute('data-original'), image.getAttribute('srcset')?.split(',')[0]?.trim().split(' ')[0]] : [])].filter(url => /^https?:\/\//i.test(url || '') && !/logo\.svg/i.test(url || ''));
     const imageUrl = imageCandidates[0] || '';
     return { name, price, text, imageUrl };
-  }));
+    });
+  });
   return items.map(item => ({ ...item, validUntil, store: config.store }));
 }
 
